@@ -118,12 +118,8 @@ struct DevConsoleView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 .background(
-                    selectedTab == tag
-                    ? AnyShapeStyle(
-                        Capsule(style: .continuous)
-                            .fill(Color.accentColor.opacity(0.2))
-                      )
-                    : AnyShapeStyle(Capsule(style: .continuous).fill(Color.clear))
+                    Capsule(style: .continuous)
+                        .fill(selectedTab == tag ? Color.accentColor.opacity(0.2) : Color.clear)
                 )
         }
         .buttonStyle(.plain)

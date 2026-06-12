@@ -86,8 +86,8 @@ struct FloatingGlassCard<Content: View>: View {
     var body: some View {
         content
             .padding(20)
-            .glassModifier(cornerRadius: 20)
-            .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
+            .glass(cornerRadius: 20)
+            .shadow(color: Color.black.opacity(0.25), radius: 20, y: 8)
     }
 }
 
