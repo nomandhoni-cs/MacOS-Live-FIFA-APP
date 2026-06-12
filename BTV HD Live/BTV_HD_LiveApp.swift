@@ -21,8 +21,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             window.isMovableByWindowBackground = true
-            window.backgroundColor = NSColor(white: 0.06, alpha: 1)
+            window.backgroundColor = NSColor(white: 0.035, alpha: 1)
             window.minSize = NSSize(width: 950, height: 600)
+            window.isReleasedWhenClosed = false
         }
     }
 

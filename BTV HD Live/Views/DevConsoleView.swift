@@ -10,22 +10,19 @@ struct DevConsoleView: View {
             consoleHeader
 
             Divider()
-                .background(Color.white.opacity(0.06))
+                .background(Color.white.opacity(0.05))
 
             tabContent
         }
-        .frame(height: 200)
+        .frame(height: 190)
         .background(
-            Color(white: 0.05)
+            Color(white: 0.04)
                 .overlay(
-                    VStack {
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.02), Color.clear],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        Spacer()
-                    }
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.015), Color.clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
                 )
         )
     }
@@ -33,15 +30,15 @@ struct DevConsoleView: View {
     // MARK: - Header
 
     private var consoleHeader: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 8) {
+        HStack(spacing: 10) {
+            HStack(spacing: 7) {
                 Image(systemName: "terminal")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(.accentColor.opacity(0.8))
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundColor(.accentColor.opacity(0.75))
 
                 Text("SECURITY CONSOLE")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.5))
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.45))
                     .tracking(1.5)
             }
 
@@ -55,40 +52,33 @@ struct DevConsoleView: View {
                 withAnimation { viewModel.clearLogs() }
             }) {
                 Image(systemName: "trash")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.white.opacity(0.35))
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundColor(.white.opacity(0.3))
             }
             .buttonStyle(.plain)
             .help("Clear Console")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Color.black.opacity(0.3))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .background(Color.black.opacity(0.25))
     }
 
     private var latencyBadge: some View {
         Group {
             if viewModel.connectionLatencyMs > 0 {
-                HStack(spacing: 5) {
+                HStack(spacing: 4) {
                     Circle()
                         .fill(latencyColor)
-                        .frame(width: 6, height: 6)
-                        .shadow(color: latencyColor.opacity(0.5), radius: 3)
+                        .frame(width: 5, height: 5)
+                        .shadow(color: latencyColor.opacity(0.45), radius: 2.5)
 
                     Text("\(Int(viewModel.connectionLatencyMs))ms")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.6))
+                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                        .foregroundColor(.white.opacity(0.55))
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(Color.white.opacity(0.05))
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
-                        )
-                )
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .glass(cornerRadius: 10)
             }
         }
     }
@@ -100,26 +90,19 @@ struct DevConsoleView: View {
             tabButton(title: "Flow", tag: 2)
         }
         .padding(2)
-        .background(
-            Capsule(style: .continuous)
-                .fill(Color.white.opacity(0.04))
-                .overlay(
-                    Capsule(style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
-                )
-        )
+        .glass(cornerRadius: 10)
     }
 
     private func tabButton(title: String, tag: Int) -> some View {
-        Button(action: { withAnimation(.spring(response: 0.25)) { selectedTab = tag } }) {
+        Button(action: { withAnimation(.spring(response: 0.22)) { selectedTab = tag } }) {
             Text(title)
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
-                .foregroundColor(selectedTab == tag ? .white : .white.opacity(0.4))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 5)
+                .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                .foregroundColor(selectedTab == tag ? .white : .white.opacity(0.35))
+                .padding(.horizontal, 11)
+                .padding(.vertical, 4.5)
                 .background(
                     Capsule(style: .continuous)
-                        .fill(selectedTab == tag ? Color.accentColor.opacity(0.2) : Color.clear)
+                        .fill(selectedTab == tag ? Color.accentColor.opacity(0.18) : Color.clear)
                 )
         }
         .buttonStyle(.plain)
@@ -142,7 +125,7 @@ struct DevConsoleView: View {
     private var logTab: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 4) {
+                LazyVStack(alignment: .leading, spacing: 3) {
                     if viewModel.logs.isEmpty {
                         emptyState(
                             icon: "terminal",
@@ -155,11 +138,11 @@ struct DevConsoleView: View {
                         }
                     }
                 }
-                .padding(12)
+                .padding(10)
             }
             .onChange(of: viewModel.logs.count) { _ in
                 if let last = viewModel.logs.last {
-                    withAnimation(.spring(response: 0.3)) {
+                    withAnimation(.spring(response: 0.28)) {
                         proxy.scrollTo(last.id, anchor: .bottom)
                     }
                 }
@@ -168,27 +151,27 @@ struct DevConsoleView: View {
     }
 
     private func logRow(_ log: PlayerViewModel.ConsoleLog) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: 7) {
             Text(formatTime(log.timestamp))
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .foregroundColor(.white.opacity(0.25))
-                .frame(width: 72, alignment: .leading)
+                .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                .foregroundColor(.white.opacity(0.22))
+                .frame(width: 68, alignment: .leading)
 
             Text(logPrefix(for: log.type))
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                 .foregroundColor(logColor(for: log.type))
-                .frame(width: 36, alignment: .leading)
+                .frame(width: 34, alignment: .leading)
 
             Text(log.message)
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundColor(.white.opacity(0.75))
+                .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                .foregroundColor(.white.opacity(0.72))
                 .textSelection(.enabled)
         }
-        .padding(.vertical, 2)
-        .padding(.horizontal, 6)
+        .padding(.vertical, 1.5)
+        .padding(.horizontal, 5)
         .background(
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(log.type == .error ? Color.red.opacity(0.06) : Color.clear)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(log.type == .error ? Color.red.opacity(0.05) : Color.clear)
         )
     }
 
@@ -196,7 +179,7 @@ struct DevConsoleView: View {
 
     private var jsonTab: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 9) {
                 if viewModel.rawTokenJson.isEmpty {
                     emptyState(
                         icon: "doc.text",
@@ -204,9 +187,9 @@ struct DevConsoleView: View {
                     )
                 } else {
                     HStack {
-                        Text("GET /api/cfToken → Response")
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundColor(.white.opacity(0.35))
+                        Text("GET /api/cfToken \u{2192} Response")
+                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                            .foregroundColor(.white.opacity(0.32))
 
                         Spacer()
 
@@ -218,47 +201,30 @@ struct DevConsoleView: View {
                                 withAnimation { isCopied = false }
                             }
                         }) {
-                            HStack(spacing: 5) {
+                            HStack(spacing: 4) {
                                 Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(.system(size: 9.5, weight: .semibold))
                                 Text(isCopied ? "Copied" : "Copy")
-                                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                    .font(.system(size: 9.5, weight: .semibold, design: .rounded))
                             }
                             .foregroundColor(isCopied ? .green : .accentColor)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(
-                                Capsule(style: .continuous)
-                                    .fill(isCopied ? Color.green.opacity(0.1) : Color.accentColor.opacity(0.1))
-                                    .overlay(
-                                        Capsule(style: .continuous)
-                                            .stroke(
-                                                (isCopied ? Color.green : Color.accentColor).opacity(0.2),
-                                                lineWidth: 0.5
-                                            )
-                                    )
-                            )
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .glass(cornerRadius: 8)
                         }
                         .buttonStyle(.plain)
                     }
 
                     Text(viewModel.rawTokenJson)
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(.green.opacity(0.85))
+                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                        .foregroundColor(.green.opacity(0.82))
                         .textSelection(.enabled)
-                        .lineSpacing(3)
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color.black.opacity(0.3))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .stroke(Color.white.opacity(0.05), lineWidth: 0.5)
-                                )
-                        )
+                        .lineSpacing(2.5)
+                        .padding(10)
+                        .glass(cornerRadius: 7)
                 }
             }
-            .padding(12)
+            .padding(10)
         }
     }
 
@@ -266,12 +232,12 @@ struct DevConsoleView: View {
 
     private var securityFlowTab: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text("AWS CLOUDFRONT SECURITY FLOW")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                            colors: [Color.accentColor, Color.accentColor.opacity(0.55)],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -294,59 +260,52 @@ struct DevConsoleView: View {
                 )
 
                 if !viewModel.resolvedUrl.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text("ACTIVE STREAM URL")
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
-                            .foregroundColor(.white.opacity(0.35))
+                            .foregroundColor(.white.opacity(0.32))
                             .tracking(1)
 
                         Text(viewModel.resolvedUrl)
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundColor(.yellow.opacity(0.85))
+                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                            .foregroundColor(.yellow.opacity(0.82))
                             .textSelection(.enabled)
-                            .padding(10)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(Color.black.opacity(0.4))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                            .stroke(Color.yellow.opacity(0.1), lineWidth: 0.5)
-                                    )
-                            )
+                            .padding(8)
+                            .glass(cornerRadius: 6)
                     }
                 }
             }
-            .padding(12)
+            .padding(10)
         }
     }
 
     // MARK: - Helpers
 
     private func flowSection(title: String, body text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.9))
+                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.88))
 
             Text(text)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.45))
+                .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.4))
                 .lineSpacing(1)
         }
     }
 
     private func emptyState(icon: String, message: String) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 24, weight: .light))
-                .foregroundColor(.white.opacity(0.15))
+                .font(.system(size: 22, weight: .light))
+                .foregroundColor(.white.opacity(0.12))
 
             Text(message)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.3))
+                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.28))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 30)
+        .padding(.vertical, 28)
     }
 
     private var latencyColor: Color {
