@@ -3,270 +3,593 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var viewModel = PlayerViewModel()
     @State private var selectedChannel: Channel? = Channel.allChannels.first
-    @State private var hoverChannelId: String? = nil
-    
+    @State private var hoverChannelId: String?
+    @State private var showSidebar = true
+
     var body: some View {
-        NavigationSplitView {
-            // Sidebar Layout
-            VStack(alignment: .leading, spacing: 0) {
-                // App Branding Header
-                HStack(spacing: 12) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.accentColor.opacity(0.15))
-                            .frame(width: 40, height: 40)
-                        
-                        Image(systemName: "tv.fill")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("BTV HD Live")
-                            .font(.headline)
-                            .fontWeight(.bold)
-                            .foregroundColor(.white)
-                        Text("macOS Client")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
-                .padding(.bottom, 15)
-                
-                Divider()
-                    .padding(.horizontal, 16)
-                
-                // Sidebar Channel Navigation List
-                List(Channel.allChannels, selection: $selectedChannel) { channel in
-                    NavigationLink(value: channel) {
-                        HStack(spacing: 12) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(selectedChannel == channel ? Color.white.opacity(0.15) : Color.black.opacity(0.2))
-                                    .frame(width: 30, height: 30)
-                                
-                                Image(systemName: channel.symbol)
-                                    .foregroundColor(selectedChannel == channel ? .white : .accentColor)
-                            }
-                            
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(channel.name)
-                                    .font(.body)
-                                    .fontWeight(selectedChannel == channel ? .semibold : .regular)
-                                    .foregroundColor(selectedChannel == channel ? .white : .primary)
-                                
-                                Text(channel.category)
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-                .listStyle(.sidebar)
-                
-                Spacer()
-                
-                // Sidebar Footer Info
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Circle()
-                            .fill(Color.green)
-                            .frame(width: 6, height: 6)
-                        Text("CORS Bypassed")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                    Text("Powered by AVFoundation")
-                        .font(.caption2)
-                        .foregroundColor(.secondary.opacity(0.7))
-                }
-                .padding(16)
+        HStack(spacing: 0) {
+            if showSidebar {
+                sidebarView
+                    .transition(.move(edge: .leading).combined(with: .opacity))
             }
-            .background(
-                VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
+
+            detailArea
+        }
+        .frame(minWidth: 950, minHeight: 600)
+        .background(backgroundLayer)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: showSidebar)
+    }
+
+    // MARK: - Background
+
+    private var backgroundLayer: some View {
+        ZStack {
+            Color(white: 0.04)
+
+            LinearGradient(
+                colors: [
+                    Color.accentColor.opacity(0.03),
+                    Color.purple.opacity(0.02),
+                    Color.clear
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
             )
-            .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 300)
-        } detail: {
-            // Detail Area
+        }
+        .ignoresSafeArea()
+    }
+
+    // MARK: - Sidebar
+
+    private var sidebarView: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sidebarHeader
+
+            Divider()
+                .background(Color.white.opacity(0.08))
+                .padding(.horizontal, 16)
+
+            channelList
+
+            Spacer(minLength: 0)
+
+            sidebarFooter
+        }
+        .frame(width: 260)
+        .background(
+            ZStack {
+                Color(white: 0.07)
+
+                VStack {
+                    Color.white.opacity(0.04)
+                    Color.clear
+                }
+
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.03),
+                        Color.clear
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        )
+        .overlay(
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.06),
+                            Color.white.opacity(0.01)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: 1),
+            alignment: .trailing
+        )
+    }
+
+    private var sidebarHeader: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.accentColor.opacity(0.3),
+                                    Color.accentColor.opacity(0.1)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 42, height: 42)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(Color.white.opacity(0.15), lineWidth: 0.5)
+                        )
+
+                    Image(systemName: "tv.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [.white, Color.accentColor.opacity(0.8)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                }
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("BTV HD Live")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+
+                    Text("macOS Streaming Client")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                }
+
+                Spacer()
+
+                Button(action: { withAnimation { showSidebar = false } }) {
+                    Image(systemName: "sidebar.left")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(.white.opacity(0.5))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 16)
+        }
+        .padding(.bottom, 14)
+    }
+
+    private var channelList: some View {
+        ScrollView {
+            LazyVStack(spacing: 2) {
+                ForEach(Channel.allChannels) { channel in
+                    channelRow(channel)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 8)
+        }
+    }
+
+    private func channelRow(_ channel: Channel) -> some View {
+        let isSelected = selectedChannel?.id == channel.id
+        let isHovered = hoverChannelId == channel.id
+
+        return Button(action: {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                selectedChannel = channel
+            }
+        }) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(
+                            isSelected
+                            ? AnyShapeStyle(
+                                LinearGradient(
+                                    colors: [
+                                        Color.accentColor.opacity(0.3),
+                                        Color.accentColor.opacity(0.15)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                              )
+                            : AnyShapeStyle(Color.white.opacity(isHovered ? 0.08 : 0.04))
+                        )
+                        .frame(width: 34, height: 34)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(
+                                    Color.white.opacity(isSelected ? 0.2 : 0.06),
+                                    lineWidth: 0.5
+                                )
+                        )
+
+                    Image(systemName: channel.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(isSelected ? .white : .accentColor.opacity(0.8))
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(channel.name)
+                        .font(.system(size: 13, weight: isSelected ? .semibold : .regular, design: .rounded))
+                        .foregroundColor(isSelected ? .white : .white.opacity(0.85))
+                        .lineLimit(1)
+
+                    Text(channel.category)
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.35))
+                }
+
+                Spacer()
+
+                if isSelected {
+                    Circle()
+                        .fill(Color.accentColor)
+                        .frame(width: 6, height: 6)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(isSelected
+                          ? Color.white.opacity(0.06)
+                          : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering in
+            withAnimation(.easeInOut(duration: 0.15)) {
+                hoverChannelId = hovering ? channel.id : nil
+            }
+        }
+    }
+
+    private var sidebarFooter: some View {
+        VStack(spacing: 10) {
+            Divider()
+                .background(Color.white.opacity(0.08))
+                .padding(.horizontal, 16)
+
+            HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(Color.green)
+                        .frame(width: 6, height: 6)
+                        .shadow(color: .green.opacity(0.5), radius: 4)
+                    Text("Secure Stream")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                }
+
+                Spacer()
+
+                Text("AVFoundation")
+                    .font(.system(size: 9, weight: .medium, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.25))
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 14)
+        }
+    }
+
+    // MARK: - Detail
+
+    private var detailArea: some View {
+        Group {
             if let channel = selectedChannel {
-                ChannelDetailView(channel: channel, viewModel: viewModel)
+                ChannelDetailView(channel: channel, viewModel: viewModel, showSidebar: $showSidebar)
             } else {
                 welcomeDashboard
             }
         }
-        .frame(minWidth: 950, minHeight: 600)
     }
-    
-    // MARK: - Welcome / Empty State Dashboard
+
+    // MARK: - Welcome Dashboard
+
     private var welcomeDashboard: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                // Hero Header
-                ZStack(alignment: .bottomLeading) {
-                    // Modern abstract backdrop gradient
+                heroHeader
+
+                systemStatusSection
+
+                channelQuickLaunch
+
+                howItWorksSection
+            }
+            .padding(36)
+        }
+        .overlay(alignment: .topLeading) {
+            if !showSidebar {
+                sidebarToggleButton
+            }
+        }
+    }
+
+    private var sidebarToggleButton: some View {
+        Button(action: { withAnimation { showSidebar = true } }) {
+            Image(systemName: "sidebar.left")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(.white.opacity(0.6))
+                .frame(width: 32, height: 32)
+                .glass()
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 16)
+        .padding(.top, 12)
+    }
+
+    private var heroHeader: some View {
+        ZStack(alignment: .bottomLeading) {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(
                     LinearGradient(
-                        colors: [Color.accentColor.opacity(0.4), Color.purple.opacity(0.3), Color.black],
+                        colors: [
+                            Color.accentColor.opacity(0.2),
+                            Color.purple.opacity(0.15),
+                            Color.pink.opacity(0.08),
+                            Color(white: 0.08)
+                        ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
-                    .frame(height: 200)
-                    .cornerRadius(12)
-                    
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("BANGLADESH TELEVISION")
-                            .font(.caption)
-                            .fontWeight(.bold)
-                            .foregroundColor(.accentColor)
-                            .tracking(2)
-                        
-                        Text("Live HD Streaming Portal")
-                            .font(.largeTitle)
-                            .fontWeight(.black)
-                            .foregroundColor(.white)
-                        
-                        Text("High-definition, hardware-accelerated streams running natively on macOS.")
-                            .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.75))
-                    }
-                    .padding(24)
-                }
-                
-                // System Status Cards
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Connection Status")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                    
-                    HStack(spacing: 16) {
-                        statusCard(title: "Handshake API", status: "Operational", color: .green, icon: "checkmark.circle.fill")
-                        statusCard(title: "CORS Restrictions", status: "Disabled (Native)", color: .blue, icon: "lock.open.fill")
-                        statusCard(title: "Video Decoder", status: "AVPlayer Hardware", color: .purple, icon: "cpu.fill")
-                    }
-                }
-                
-                // Channels Quick Launch
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Select a Channel")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                    
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 280))], spacing: 16) {
-                        ForEach(Channel.allChannels) { channel in
-                            Button(action: {
-                                selectedChannel = channel
-                            }) {
-                                HStack(spacing: 16) {
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .fill(Color.white.opacity(0.05))
-                                            .frame(width: 60, height: 60)
-                                        
-                                        Image(systemName: channel.symbol)
-                                            .font(.title2)
-                                            .foregroundColor(.accentColor)
-                                    }
-                                    
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(channel.name)
-                                            .font(.headline)
-                                            .foregroundColor(.white)
-                                        
-                                        Text(channel.category)
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "play.circle.fill")
-                                        .font(.title3)
-                                        .foregroundColor(.accentColor)
-                                }
-                                .padding(12)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(hoverChannelId == channel.id ? Color.white.opacity(0.08) : Color.white.opacity(0.03))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .stroke(hoverChannelId == channel.id ? Color.accentColor.opacity(0.3) : Color.clear, lineWidth: 1)
-                                        )
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .onHover { isHovered in
-                                hoverChannelId = isHovered ? channel.id : nil
-                            }
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.15),
+                                    Color.white.opacity(0.03)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.5
+                        )
+                )
+                .overlay(
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.08))
+                        .frame(width: 300, height: 300)
+                        .blur(radius: 80)
+                        .offset(x: 100, y: -60)
+                )
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("BANGLADESH TELEVISION")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [Color.accentColor, Color.accentColor.opacity(0.7)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .tracking(3)
+
+                Text("Live HD Streaming\nPortal")
+                    .font(.system(size: 38, weight: .black, design: .rounded))
+                    .foregroundColor(.white)
+                    .lineSpacing(4)
+
+                Text("Hardware-accelerated HLS streams\nrunning natively on macOS.")
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.5))
+                    .lineSpacing(2)
+            }
+            .padding(32)
+        }
+        .frame(height: 260)
+    }
+
+    private var systemStatusSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("System Status")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.6))
+
+            HStack(spacing: 14) {
+                StatusCard(
+                    icon: "checkmark.shield.fill",
+                    title: "API Handshake",
+                    status: "Operational",
+                    color: .green
+                )
+                StatusCard(
+                    icon: "lock.open.fill",
+                    title: "CORS Layer",
+                    status: "Bypassed (Native)",
+                    color: .blue
+                )
+                StatusCard(
+                    icon: "cpu.fill",
+                    title: "Video Decoder",
+                    status: "AVFoundation HW",
+                    color: .purple
+                )
+            }
+        }
+    }
+
+    private var channelQuickLaunch: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Quick Launch")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.6))
+
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280))], spacing: 12) {
+                ForEach(Channel.allChannels) { channel in
+                    Button(action: {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            selectedChannel = channel
                         }
+                    }) {
+                        HStack(spacing: 14) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [
+                                                Color.accentColor.opacity(0.2),
+                                                Color.accentColor.opacity(0.05)
+                                            ],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 52, height: 52)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .stroke(Color.white.opacity(0.1), lineWidth: 0.5)
+                                    )
+
+                                Image(systemName: channel.symbol)
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundColor(.accentColor)
+                            }
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(channel.name)
+                                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                    .foregroundColor(.white)
+                                    .lineLimit(1)
+
+                                Text(channel.category)
+                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .foregroundColor(.white.opacity(0.4))
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "play.circle.fill")
+                                .font(.system(size: 22))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [Color.accentColor, Color.accentColor.opacity(0.7)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                        }
+                        .padding(14)
+                        .glass(cornerRadius: 16)
                     }
-                }
-                
-                // Integration Logic Explanation
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("How it works")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                    
-                    VStack(alignment: .leading, spacing: 10) {
-                        infoRow(step: "1", text: "Secure handshake fetches the live token dynamically from BTV API.")
-                        infoRow(step: "2", text: "The AWS CloudFront cookie variables are decrypted and mapped to URL queries.")
-                        infoRow(step: "3", text: "The master index.m3u8 playlist URL is fed directly into Apple's AVPlayer.")
-                        infoRow(step: "4", text: "AVPlayer processes HLS streams natively, bypassing web browser CORS sandbox limitations.")
-                    }
-                    .padding(16)
-                    .background(Color.white.opacity(0.02))
-                    .cornerRadius(8)
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(30)
         }
-        .background(Color(white: 0.04))
     }
-    
-    // MARK: - Welcome Helpers
-    
-    private func statusCard(title: String, status: String, color: Color, icon: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+
+    private var howItWorksSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("How It Works")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.6))
+
+            VStack(spacing: 2) {
+                flowStep(
+                    number: "1",
+                    title: "Secure Handshake",
+                    description: "Dynamic token fetched from BTV CloudFront API"
+                )
+                flowStep(
+                    number: "2",
+                    title: "Token Decryption",
+                    description: "CloudFront cookie variables mapped to URL query parameters"
+                )
+                flowStep(
+                    number: "3",
+                    title: "HLS Assembly",
+                    description: "Master index.m3u8 playlist URL fed into AVPlayer"
+                )
+                flowStep(
+                    number: "4",
+                    title: "Native Playback",
+                    description: "AVPlayer processes HLS streams bypassing browser CORS sandbox"
+                )
+            }
+            .padding(18)
+            .glass(cornerRadius: 16, opacity: 0.4)
+        }
+    }
+
+    private func flowStep(number: String, title: String, description: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text(number)
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: 26, height: 26)
+                .background(
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.12))
+                        .overlay(
+                            Circle()
+                                .stroke(Color.accentColor.opacity(0.2), lineWidth: 0.5)
+                        )
+                )
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundColor(.white.opacity(0.9))
+
+                Text(description)
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.4))
+            }
+            .padding(.top, 2)
+
+            Spacer()
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 4)
+    }
+}
+
+// MARK: - Status Card
+
+struct StatusCard: View {
+    let icon: String
+    let title: String
+    let status: String
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: icon)
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(color)
+
                 Spacer()
+
                 Text("ACTIVE")
-                    .font(.system(size: 8, weight: .bold))
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 2)
-                    .background(color.opacity(0.2))
+                    .font(.system(size: 8, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(color.opacity(0.15))
+                            .overlay(
+                                Capsule(style: .continuous)
+                                    .stroke(color.opacity(0.3), lineWidth: 0.5)
+                            )
+                    )
                     .foregroundColor(color)
-                    .cornerRadius(2)
             }
-            
+
             Text(title)
-                .font(.caption)
-                .foregroundColor(.secondary)
-            
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.4))
+
             Text(status)
-                .font(.body)
-                .fontWeight(.bold)
+                .font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.03))
-        .cornerRadius(8)
-    }
-    
-    private func infoRow(step: String, text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(step)
-                .font(.system(.body, design: .monospaced))
-                .fontWeight(.bold)
-                .foregroundColor(.accentColor)
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(Color.accentColor.opacity(0.15)))
-            
-            Text(text)
-                .foregroundColor(.secondary)
-                .padding(.top, 2)
-        }
+        .glass(cornerRadius: 14, opacity: 0.4)
     }
 }
