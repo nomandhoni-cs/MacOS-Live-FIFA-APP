@@ -1,0 +1,16 @@
+name: BTV HD Live
+options:
+  bundleIdPrefix: com.nomandhoni
+targets:
+  BTV HD Live:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: BTV HD Live
+    settings:
+      CODE_SIGN_ENTITLEMENTS: BTV HD Live/BTV_HD_Live.entitlements
+      CODE_SIGN_IDENTITY: "-"
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: ""
+      GENERATE_INFOPLIST_FILE: true
